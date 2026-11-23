@@ -2,6 +2,9 @@ from gigachat import Chat, GigaChat, Messages, MessagesRole, RateLimitError, Ser
 
 from app.core.config import AppSettings
 from app.core.exceptions.exceptions import GigaChatError
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
 
 
 class GigaAiClient:
@@ -31,6 +34,8 @@ class GigaAiClient:
             raise GigaChatError("Превышен лимит запросов к GigaChat")
         except ServerError:
             raise GigaChatError("GigaChat временно недоступен")
+
+        logger.debug("Ответ от гига-чата сгенерирован")
         return response.choices[0].message.content
 
     async def models(self) -> list[str]:
@@ -39,6 +44,8 @@ class GigaAiClient:
             response = await self._client.aget_models()
         except (ServerError, RateLimitError):
             raise GigaChatError("GigaChat временно недоступен")
+
+        logger.debug("Получен список моделей от гига-чата")
         return [m.id_ for m in response.data]
 
     async def balance(self) -> list[tuple[str, float]]:
@@ -49,4 +56,6 @@ class GigaAiClient:
             response = await self._client.aget_balance()
         except (ServerError, RateLimitError):
             raise GigaChatError("GigaChat временно недоступен")
+
+        logger.debug("Получен баланс по моделям от гига-чата")
         return [(b.usage, b.value) for b in response.balance]

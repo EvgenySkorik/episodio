@@ -66,6 +66,7 @@ def verify_vk_sign(params: dict, secret: str) -> int:
     if abs(time.time() - ts) > MAX_LAUNCH_PARAMS_AGE_SECONDS:
         raise SecurityError("VK launch params expired")
 
+    logger.debug(f"Подпись проверена {params["vk_user_id"]}")
     return int(params["vk_user_id"])
 
 
@@ -76,6 +77,8 @@ def create_jwt(vk_id: int) -> str:
         "exp": datetime.now(UTC) + timedelta(hours=24),
         "iat": datetime.now(UTC),
     }
+
+    logger.debug(f"JWT для vk_id={vk_id} создан")
     return jwt.encode(payload, settings.secret_jwt_key, algorithm="HS256")
 
 
@@ -89,12 +92,15 @@ def decode_jwt(token: str) -> int:
     vk_id = payload.get("vk_id")
     if vk_id is None:
         raise InvalidTokenError("Missing vk_id in token")
+
+    logger.debug(f"JWT для vk_id={vk_id} проверен")
     return int(vk_id)
 
 
 def get_current_user_impl(token: str) -> int:
     """Проверяет JWT и возвращает vk_id."""
     try:
+        logger.debug("Декодирован JWT")
         return decode_jwt(token)
     except jwt.ExpiredSignatureError:
         raise TokenExpiredError()

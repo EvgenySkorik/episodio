@@ -249,6 +249,7 @@ class MovieService:
 
         movies_orm = await self._repo.get_popular(limit=limit)
 
+        logger.info("Получили список Популярных фильмов")
         return [
             MovieResponse.model_validate(m, from_attributes=True) for m in movies_orm
         ]
@@ -278,6 +279,7 @@ class MovieService:
             message="Получен список топовых фильмов",
             extra={"movies": result, "status": "success"},
         )
+        logger.info("Получили список Топовых фильмов/сериалов")
         return result
 
     async def generate_missing_ai_descriptions(self, limit: int = 10) -> int:

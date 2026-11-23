@@ -23,7 +23,7 @@ class KinopoiskClient:
         )
 
         response.raise_for_status()
-
+        logger.debug("Получен баланс токенов с кинопоиска")
         return response.json()
 
     async def get_series_details(self, kp_id: int, limit: int = 100) -> dict:
@@ -45,6 +45,7 @@ class KinopoiskClient:
             raise KinopoiskAPIError("Ничего не найдено")
 
         seasons = data.get("docs", [])
+        logger.debug("Получены данные о Movie через API Кинопоиска по id")
         return {
             "total_seasons": len(seasons),
             "total_episodes": sum(s.get("episodesCount", 0) for s in seasons),
@@ -74,6 +75,7 @@ class KinopoiskClient:
         if not data.get("docs"):
             raise KinopoiskAPIError("Ничего не найдено")
 
+        logger.debug("Получены данные о Movie через API Кинопоиска по названию")
         return self._parse_movies(data)
 
     @staticmethod

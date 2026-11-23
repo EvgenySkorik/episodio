@@ -28,7 +28,7 @@ class UserRepository(BaseUserRepository):
         result = await self._session.execute(stmt)
         user = result.scalars().first()
 
-        logger.info(
+        logger.debug(
             f"Получили модель из БД по id: first_name={user.first_name if user else None}"
         )
         return user
@@ -46,10 +46,10 @@ class UserRepository(BaseUserRepository):
         result = await self._session.execute(stmt)
         user = result.scalars().first()
 
-        logger.info(
+        logger.debug(
             f"Получили модель из БД по VK ID: first_name={user.first_name if user else None}"
         )
-        logger.info(f"Возвращаем {user}")
+        logger.debug(f"Возвращаем {user}")
         return user
 
     async def create(self, user: dict) -> User:
@@ -58,7 +58,7 @@ class UserRepository(BaseUserRepository):
         self._session.add(user_orm)
         await self._session.commit()
         await self._session.refresh(user_orm)
-        logger.info(f"Добавили Пользователя в БД, name={user_orm.first_name}")
+        logger.debug(f"Добавили Пользователя в БД, name={user_orm.first_name}")
         return user_orm
 
     async def update(self, user_id: int, user: dict) -> User | None:
@@ -79,7 +79,7 @@ class UserRepository(BaseUserRepository):
             .options(selectinload(User.movie_collections))
         )
         result = await self._session.execute(stmt)
-        logger.info(f"Обновили пользователя {user_orm.first_name}")
+        logger.debug(f"Обновили пользователя {user_orm.first_name}")
         return result.scalars().first()
 
     async def delete(self, user_id: int) -> bool:
@@ -89,13 +89,14 @@ class UserRepository(BaseUserRepository):
             return False
         await self._session.delete(user_orm)
         await self._session.commit()
-        logger.info(f"Удалили из БД id={user_id}")
+        logger.debug(f"Удалили из БД id={user_id}")
         return True
 
     async def save(self, user: User) -> User:
         """Сохранить ORM-объект в БД, возвращаем модель User"""
         await self._session.commit()
         await self._session.refresh(user)
+        logger.debug("Пользователь сохранен в БД")
         return user
 
     async def rate_movie(self, user_id: int, movie_id: int, rating: float) -> None:
@@ -107,7 +108,7 @@ class UserRepository(BaseUserRepository):
         )
         await self._session.execute(stmt)
         await self._session.commit()
-        logger.info("Добавлен рейтинг в БД")
+        logger.debug("Добавлен рейтинг в БД")
 
     async def get_movies_with_user_rating(
         self, vk_id: int
@@ -121,7 +122,7 @@ class UserRepository(BaseUserRepository):
             .order_by(Movie.name.asc())
         )
         result = (await self._session.execute(stmt)).all()
-        logger.info("Получен список фильмов с рейтингом из БД")
+        logger.debug("Получен список фильмов с рейтингом из БД")
         return result  # type: ignore
 
     async def add_movie_to_user(self, user_id: int, movie_id: int) -> bool:
@@ -137,6 +138,7 @@ class UserRepository(BaseUserRepository):
 
         result = await self._session.execute(stmt)
         await self._session.commit()
+        logger.debug(f"фильм/сериал добавлен в коллекцию пользователя user_id={user_id}")
         return result.rowcount > 0  # type: ignore
 
     async def delete_movie_from_user(self, user_id: int, movie_id: int) -> bool:
@@ -148,6 +150,7 @@ class UserRepository(BaseUserRepository):
 
         result = await self._session.execute(stmt)
         await self._session.commit()
+        logger.debug(f"фильм/сериал удалён из коллекции пользователя user_id={user_id}")
         return result.rowcount > 0  # type: ignore
 
     async def toggle_tracking(
@@ -170,4 +173,5 @@ class UserRepository(BaseUserRepository):
             UserMovie.movie_id == movie_id,
         )
         result = await self._session.execute(stmt)
+        logger.debug(f"Получить связь с UserMovie у пользователя")
         return result.scalars().first()

@@ -1,4 +1,7 @@
 from app.clients.sber_ai_client import GigaAiClient
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
 
 
 class AiService:
@@ -13,4 +16,5 @@ class AiService:
         )
         USER = f"Переделай текст в смешном , можно даже немного стебном с жаргонными выражениями формате: {description}"
 
+        logger.info("Получен ответ от ИИ по описанию")
         return await self._client.generate(SYSTEM, USER)

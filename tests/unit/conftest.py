@@ -6,6 +6,7 @@ from tests.fixtures.data import (
     get_fake_movie_from_user,
     get_fake_user,
 )
+from tests.fixtures.mocks import *
 
 
 @pytest.fixture
