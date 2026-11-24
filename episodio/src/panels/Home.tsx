@@ -178,7 +178,7 @@ const Home: React.FC<HomeProps> = ({id, openMovie, vkId, openTop, openChat, open
                     size="sm"
                     onClick={() => setMode('collection')}
                 >
-                    <Bookmark className="w-4 h-4 mr-1"/> Моя коллекция
+                    <Bookmark className="w-4 h-4 mr-1"/> Моё
                 </Button>
                 <Button
                     variant={popularVariant}
@@ -188,7 +188,7 @@ const Home: React.FC<HomeProps> = ({id, openMovie, vkId, openTop, openChat, open
                         fetchPopularMovies().catch(console.error);
                     }}
                 >
-                    <Star className="w-4 h-4 mr-1 fill-yellow-500 text-yellow-500"/> Популярное
+                    <Star className="w-4 h-4 mr-1 fill-yellow-500 text-yellow-500"/> Pop
                 </Button>
                 {openTop && (
                     <Button

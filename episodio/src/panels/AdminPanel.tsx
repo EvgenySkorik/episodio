@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {ArrowLeft, FileText, Wallet, Cpu} from 'lucide-react';
+import {ArrowLeft, FileText, Wallet, Cpu, Trash2} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Card, CardContent} from '@/components/ui/card';
-import {getLogsLatest, getAiBalance, getAiModels} from '../utils/api';
+import {getLogsLatest, getAiBalance, getAiModels, clearChatHistory} from '../utils/api';
 
 interface AdminPanelProps {
     id: string;
@@ -23,6 +23,7 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
     const [logs, setLogs] = useState<string>('');
     const [balance, setBalance] = useState<[string, number][]>([]);
     const [models, setModels] = useState<string[]>([]);
+    const [chatCleared, setChatCleared] = useState<number | null>(null);
 
     const run = async (tab: Tab) => {
         setActiveTab(tab);
@@ -42,6 +43,21 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
         } catch (e) {
             console.error('Admin request error:', e);
             setError(e instanceof Error ? e.message : 'Ошибка запроса');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleClearChat = async () => {
+        if (!window.confirm('Очистить всю историю чата? Это необратимо.')) return;
+        setLoading(true);
+        setError(null);
+        try {
+            const count = await clearChatHistory();
+            setChatCleared(count);  // ← этого достаточно
+        } catch (e) {
+            console.error('Clear chat error:', e);
+            setError(e instanceof Error ? e.message : 'Ошибка очистки чата');
         } finally {
             setLoading(false);
         }
@@ -142,6 +158,22 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
                 >
                     <Cpu className="w-4 h-4 mr-1"/> Модели AI
                 </Button>
+            </div>
+
+            <div className="border-t border-gray-800 pt-4 mt-4">
+                <h3 className="text-sm text-red-400 mb-2">Опасные действия</h3>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleClearChat}
+                    disabled={loading}
+                    className="text-red-400 border-red-800 hover:bg-red-950"
+                >
+                    <Trash2 className="w-4 h-4 mr-1"/> Очистить чат
+                </Button>
+                {chatCleared !== null && (
+                    <p className="text-xs text-gray-400 mt-2">Удалено сообщений: {chatCleared}</p>
+                )}
             </div>
 
             {/* Результат */}

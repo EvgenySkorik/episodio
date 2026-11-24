@@ -1,8 +1,9 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from app.api.dependencies import AdminVkIdDep, ServiceAiDep
 from app.core.logging import get_logger
+from app.infrastructure.redis_client import RedisChatClient
 from app.infrastructure.security import (
     read_log_file,
     read_log_lines,
@@ -73,3 +74,14 @@ async def ai_models(
     ai_service: ServiceAiDep,
 ):
     return await ai_service._client.models()
+
+@admin_rout.post("/chat/clear", summary="Очистить историю чата")
+async def clear_chat_history(
+    _vk_id: AdminVkIdDep,
+    request: Request,
+) -> dict[str, int]:
+    """Удаляет всю историю чата из Redis."""
+    redis_chat: RedisChatClient = request.app.state.redis_chat_client
+    count = await redis_chat.clear_history()
+    logger.info(f"Админ очистил чат, удалено сообщений: {count}")
+    return {"deleted": count}

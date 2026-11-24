@@ -65,3 +65,10 @@ class RedisChatClient:
 
     async def close(self) -> None:
         await self._redis.close()
+
+    async def clear_history(self) -> int:
+        """Удаляет всю историю чата. Возвращает количество удалённых сообщений."""
+        count = await self._redis.llen("chat:history")
+        await self._redis.delete("chat:history")
+        logger.info(f"История чата очищена, удалено сообщений: {count}")
+        return count

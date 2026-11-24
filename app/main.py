@@ -18,7 +18,7 @@ from app.factories import (
     get_giga_client,
     get_hawk_client,
     get_http_client,
-    get_redis_client,
+    get_redis_client, get_redis_chat_client, get_websocket_manager,
 )
 from app.infrastructure.redis_client import RedisChatClient
 
@@ -28,13 +28,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.http_client = get_http_client()
     app.state.hawk_client = get_hawk_client()
     app.state.redis_client = get_redis_client()
-    app.state.redis_chat_client = RedisChatClient()
+    app.state.redis_chat_client = get_redis_chat_client()
     app.state.giga_client = get_giga_client()
+    app.state.connection_manager = get_websocket_manager()
     # await create_tables()
     yield
     await app.state.http_client.close()
     await app.state.redis_client.close()
     await app.state.redis_chat_client.close()
+    await app.state.connection_manager.close()
     # await delete_tables()
 
 

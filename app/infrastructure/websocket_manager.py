@@ -27,6 +27,15 @@ class ConnectionManager:
                 logger.warning(f"Ошибка отправки сообщения: {e}")
                 self.disconnect(connection)
 
+    async def close(self) -> None:
+        """Закрывает все активные WebSocket-соединения."""
+        for connection in list(self.active_connections):
+            try:
+                await connection.close()
+            except Exception:
+                pass
+        self.active_connections.clear()
+
     def disconnect(self, websocket: WebSocket) -> None:
         if websocket in self.active_connections:
             self.active_connections.remove(websocket)

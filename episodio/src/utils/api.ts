@@ -37,6 +37,15 @@ export interface TopMoviesParams {
     limit?: number;
 }
 
+export const clearChatHistory = async (): Promise<number> => {
+    const res = await fetch('/admin/chat/clear', {
+        method: 'POST',
+        headers: getHeaders(),
+    });
+    const data = await handleAdminResponse(res);
+    return data?.deleted ?? 0;
+};
+
 const getHeaders = (): Record<string, string> => {
     const token = localStorage.getItem('jwt');
     const headers: Record<string, string> = {};

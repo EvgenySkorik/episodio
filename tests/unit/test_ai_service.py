@@ -17,7 +17,6 @@ async def test_enhance_movie_description_success():
 
     assert result == "Саркастичное описание"
     mock_client.generate.assert_called_once()
-    # проверяем, что промпты содержат оригинал
     args, _ = mock_client.generate.call_args
     assert "Оригинальное описание" in args[1]
 

@@ -43,7 +43,7 @@ export const App = () => {
                 const response = await fetch('/auth/vk', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({launch_params: getCleanParams()}),
+                    body: JSON.stringify({vk_user_id: DEV_VK_ID}),
                 });
                 if (response.ok) {
                     const data = await response.json();

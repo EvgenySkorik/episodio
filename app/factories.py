@@ -10,7 +10,8 @@ from app.core.logging import get_logger
 from app.db.database import AsyncSessionLocal
 from app.infrastructure.hawk_client import HawkClient
 from app.infrastructure.http_client import HTTPClient
-from app.infrastructure.redis_client import RedisCacheClient
+from app.infrastructure.redis_client import RedisCacheClient, RedisChatClient
+from app.infrastructure.websocket_manager import ConnectionManager
 from app.repositories.movie_rep import MovieRepository
 from app.repositories.user_rep import UserRepository
 from app.services.ai import AiService
@@ -24,6 +25,8 @@ _http_client: HTTPClient | None = None
 _hawk_client: HawkClient | None = None
 _redis_client: RedisCacheClient | None = None
 _giga_client: GigaAiClient | None = None
+_ws_manager: ConnectionManager | None = None
+_redis_chat_client: RedisChatClient | None = None
 
 
 def get_http_client() -> HTTPClient:
@@ -56,6 +59,22 @@ def get_giga_client() -> GigaAiClient:
         _giga_client = GigaAiClient(settings)
         logger.info("Возвращаем giga_client")
     return _giga_client
+
+
+def get_redis_chat_client() -> RedisChatClient:
+    global _redis_chat_client
+    if _redis_chat_client is None:
+        _redis_chat_client = RedisChatClient()
+        logger.info("Возвращаем redis_chat_client")
+    return _redis_chat_client
+
+
+def get_websocket_manager() -> ConnectionManager:
+    global _ws_manager
+    if _ws_manager is None:
+        _ws_manager = ConnectionManager(get_redis_chat_client())
+        logger.info("Возвращаем websocket_manager")
+    return _ws_manager
 
 
 @dataclass(slots=True)
