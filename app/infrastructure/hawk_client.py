@@ -1,7 +1,9 @@
 import asyncio
+from typing import Any
 
 import httpx
 from hawk_python_sdk import Hawk
+from pydantic import BaseModel
 
 from app.core.config import settings
 from app.core.logging import get_logger
@@ -26,6 +28,15 @@ class HawkClient:
     ) -> None:
         """Отправляет событие в Hawk."""
         try:
+            safe_extra: dict[str, Any] = {}
+            if extra:
+                for k, v in extra.items():
+                    if isinstance(v, BaseModel):
+                        safe_extra[k] = v.model_dump()
+                    elif isinstance(v, list) and v and isinstance(v[0], BaseModel):
+                        safe_extra[k] = [item.model_dump() for item in v]
+                    else:
+                        safe_extra[k] = v
             event = HawkEvent(message)
             context = {"level": level, "extra": extra or {}}
             await asyncio.to_thread(self._hawk.send, event, context)

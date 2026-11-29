@@ -173,5 +173,5 @@ class UserRepository(BaseUserRepository):
             UserMovie.movie_id == movie_id,
         )
         result = await self._session.execute(stmt)
-        logger.debug(f"Получить связь с UserMovie у пользователя")
+        logger.debug("Получить связь с UserMovie у пользователя")
         return result.scalars().first()

@@ -19,7 +19,6 @@ from app.infrastructure.security import (
     get_current_user_impl,
     verify_vk_sign,
 )
-from app.infrastructure.websocket_manager import ConnectionManager
 from app.repositories.movie_rep import MovieRepository
 from app.repositories.user_rep import UserRepository
 from app.services.ai import AiService

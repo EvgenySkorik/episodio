@@ -15,6 +15,7 @@ from app.infrastructure.websocket_manager import ConnectionManager
 from app.repositories.movie_rep import MovieRepository
 from app.repositories.user_rep import UserRepository
 from app.services.ai import AiService
+from app.services.chat import ChatService
 from app.services.movie import MovieService
 from app.services.notification import NotificationService
 from app.services.user import UserService
@@ -27,6 +28,7 @@ _redis_client: RedisCacheClient | None = None
 _giga_client: GigaAiClient | None = None
 _ws_manager: ConnectionManager | None = None
 _redis_chat_client: RedisChatClient | None = None
+_chat_service: ChatService | None = None  #  отдельно от контейнера т.к. WebSocket - в app.state
 
 
 def get_http_client() -> HTTPClient:
@@ -75,6 +77,17 @@ def get_websocket_manager() -> ConnectionManager:
         _ws_manager = ConnectionManager(get_redis_chat_client())
         logger.info("Возвращаем websocket_manager")
     return _ws_manager
+
+
+def get_chat_service() -> ChatService:
+    global _chat_service
+    if _chat_service is None:
+        _chat_service = ChatService(
+            manager=get_websocket_manager(),
+            redis_chat=get_redis_chat_client(),
+        )
+        logger.info("Возвращаем chat_service")
+    return _chat_service
 
 
 @dataclass(slots=True)

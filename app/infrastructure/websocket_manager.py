@@ -32,8 +32,8 @@ class ConnectionManager:
         for connection in list(self.active_connections):
             try:
                 await connection.close()
-            except Exception:
-                pass
+            except Exception as e:  # noqa: BLE001
+                logger.debug(f"Ошибка при закрытии WebSocket: {e}")
         self.active_connections.clear()
 
     def disconnect(self, websocket: WebSocket) -> None:
