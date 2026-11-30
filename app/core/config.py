@@ -77,6 +77,7 @@ class GigaAiSettings(BaseSettings):
     base_url: str = "https://api.giga.chat/v1"
     credentials: str = ""
     model: str = "GigaChat-2"
+    ai_answer_remain_chat_second: int = 85300 # Время через сколько ИИ пишет в чат в сек.
 
 
 class AppSettings(BaseSettings):

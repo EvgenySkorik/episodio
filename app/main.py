@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -15,12 +16,15 @@ from app.api.v1.users import users_rout
 from app.core.config import settings
 from app.core.logging import setup_logging
 from app.factories import (
+    get_chat_service,
     get_giga_client,
     get_hawk_client,
     get_http_client,
-    get_redis_client, get_redis_chat_client, get_websocket_manager,
+    get_redis_chat_client,
+    get_redis_client,
+    get_websocket_manager,
 )
-from app.infrastructure.redis_client import RedisChatClient
+from app.services.chat import ai_bot_loop
 
 
 @asynccontextmanager
@@ -31,8 +35,18 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.redis_chat_client = get_redis_chat_client()
     app.state.giga_client = get_giga_client()
     app.state.connection_manager = get_websocket_manager()
+    app.state.chat_service = get_chat_service()  # отдельно, не живет в контейнере
+    ai_task = asyncio.create_task(ai_bot_loop(
+        app.state.chat_service,
+        interval=settings.giga_ai.ai_answer_remain_chat_second)
+    )
     # await create_tables()
     yield
+    ai_task.cancel()
+    try:
+        await ai_task
+    except asyncio.CancelledError:
+        pass
     await app.state.http_client.close()
     await app.state.redis_client.close()
     await app.state.redis_chat_client.close()
