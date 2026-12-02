@@ -69,6 +69,17 @@ class UserService:
         """Получить или создать пользователя по VK ID."""
         user_orm = await self._user_repo.get_by_vk_id(vk_id)
         if user_orm:
+            updates = {
+                "first_name": first_name,
+                "last_name": last_name,
+                "avatar": avatar,
+            }
+            updates = {k: v for k, v in updates.items() if v and getattr(user_orm, k) != v}
+
+            if updates:
+                await self._user_repo.update(user_orm.id, updates)
+                logger.info(f"Обновлены данные пользователя vk_id={vk_id}: {list(updates.keys())}")
+                user_orm = await self._user_repo.get_by_vk_id(vk_id)
             return UserResponse.model_validate(user_orm, from_attributes=True)
 
         user_data = {
