@@ -1,16 +1,25 @@
 import {useState} from 'react';
 import {Input} from '@/components/ui/input';
-import {ArrowLeft, FileText, Wallet, Cpu, Trash2, Film} from 'lucide-react';
+import {ArrowLeft, FileText, Wallet, Cpu, Trash2, Film, Bot, Users} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Card, CardContent} from '@/components/ui/card';
-import {getLogsLatest, getAiBalance, getAiModels, clearChatHistory, regenerateMovieAi} from '../utils/api';
+import {
+    getLogsLatest,
+    getAiBalance,
+    getAiModels,
+    clearChatHistory,
+    regenerateMovieAi,
+    triggerAiBot,
+    getAllUsers,
+    AdminUser
+} from '../utils/api';
 
 interface AdminPanelProps {
     id: string;
     goHome: () => void;
 }
 
-type Tab = 'logs' | 'balance' | 'models' | 'movies';
+type Tab = 'logs' | 'balance' | 'models' | 'movies' | 'users';
 
 const getVariant = (tab: Tab, activeTab: Tab | null): 'default' | 'outline' =>
     activeTab === tab ? 'default' : 'outline';
@@ -28,6 +37,8 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
     const [movieId, setMovieId] = useState<string>('');
     const [selectedModel, setSelectedModel] = useState<string>('');
     const [aiDescription, setAiDescription] = useState<string>('');
+    const [aiSent, setAiSent] = useState(false);
+    const [users, setUsers] = useState<AdminUser[]>([]);
 
     const run = async (tab: Tab) => {
         setActiveTab(tab);
@@ -47,6 +58,9 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
                 const data = await getAiModels();
                 setModels(data);
                 if (data.length > 0 && !selectedModel) setSelectedModel(data[0]);
+            } else if (tab === 'users') {
+                const data = await getAllUsers();
+                setUsers(data);
             }
 
         } catch (e) {
@@ -173,6 +187,21 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
                 </div>
             );
         }
+        if (activeTab === 'users') {
+            if (users.length === 0) return <p className="text-gray-500 text-sm">Нет пользователей</p>;
+            return (
+                <ul className="space-y-2">
+                    {users.map((u) => (
+                        <li key={u.id_vk} className="flex justify-between border-b border-gray-800 pb-2 text-sm">
+                            <span
+                                className="text-gray-300">{`${u.first_name ?? ''} ${u.last_name ?? ''}`.trim() || `ID ${u.id_vk}`}</span>
+                            <span className="text-gray-500">{u.id_vk}</span>
+                        </li>
+                    ))}
+                </ul>
+            );
+        }
+
 
         return null;
     };
@@ -221,6 +250,14 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
                 >
                     <Film className="w-4 h-4 mr-1"/> Фильмы
                 </Button>
+                <Button
+                    variant={getVariant('users', activeTab)}
+                    size="sm"
+                    onClick={() => run('users')}
+                    disabled={loading}
+                >
+                    <Users className="w-4 h-4 mr-1"/> Пользователи
+                </Button>
             </div>
 
             <div className="border-t border-gray-800 pt-4 mt-4">
@@ -237,6 +274,20 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
                 {chatCleared !== null && (
                     <p className="text-xs text-gray-400 mt-2">Удалено сообщений: {chatCleared}</p>
                 )}
+                <Button variant="outline" size="sm" onClick={async () => {
+                    setError(null);
+                    setAiSent(false);
+                    try {
+                        await triggerAiBot();
+                        setAiSent(true);
+                        setTimeout(() => setAiSent(false), 2000);
+                    } catch (e) {
+                        setError(e instanceof Error ? e.message : 'Ошибка');
+                    }
+                }} disabled={loading}>
+                    <Bot className="w-4 h-4 mr-1"/> Запустить AI в чат
+                </Button>
+                {aiSent && <p className="text-xs text-green-400 mt-2">задача запущена!</p>}
             </div>
 
             {/* Результат */}

@@ -30,7 +30,6 @@ class AiService:
                 f" формате: {description}")
 
         logger.info("Получен ответ от ИИ по описанию")
-        self._client.model = "GIFA_ULTRA"
         return await self._client.generate(SYSTEM, USER, model=model)
 
     async def generate_message_for_chat(self, history: str, info: list, bot_name: str) -> str:

@@ -16,6 +16,13 @@ class UserResponse(BaseModel):
     movie_collections: list[MovieResponse] = []
 
 
+class UserAdminResponse(BaseModel):
+    id_vk: int
+    first_name: str | None = None
+    last_name: str | None = None
+    avatar: str | None = None
+
+
 class UserCreateId(BaseModel):
     id_vk: int
 

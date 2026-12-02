@@ -234,3 +234,23 @@ export const regenerateMovieAi = async (movieId: number, model?: string): Promis
     const data = await handleAdminResponse(res);
     return data?.ai_description ?? '';
 };
+
+export const triggerAiBot = async (): Promise<void> => {
+    const res = await fetch('/admin/chat/trigger-ai', {
+        method: 'POST',
+        headers: getHeaders(),
+    });
+    await handleAdminResponse(res);
+};
+
+export interface AdminUser {
+    id_vk: number;
+    first_name: string | null;
+    last_name: string | null;
+    avatar: string | null;
+}
+
+export const getAllUsers = async (): Promise<AdminUser[]> => {
+    const res = await fetch('/admin/users', {headers: getHeaders()});
+    return handleAdminResponse(res);
+};

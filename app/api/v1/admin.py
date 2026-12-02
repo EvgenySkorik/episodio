@@ -12,7 +12,7 @@ from app.infrastructure.security import (
     read_log_lines,
     verify_admin_password,
 )
-from app.schemas.user_schemas import UserLoginPass, UserResponse
+from app.schemas.user_schemas import UserLoginPass, UserResponse, UserAdminResponse
 from app.services.chat import run_ai_bot
 
 logger = get_logger(__name__)
@@ -104,9 +104,10 @@ async def trigger_ai_bot(
 async def get_all_users(
     _vk_id: AdminVkIdDep,
     user_service: ServiceUserDep,
-) -> list[UserResponse]:
+) -> list[UserAdminResponse]:
     """Получить всех пользователей"""
     return await user_service.get_all_users()
+
 
 @admin_rout.post("/movies/{movie_id}/ai-description")
 async def regenerate_movie_ai(
@@ -118,3 +119,4 @@ async def regenerate_movie_ai(
     """Регенерация описания фильма с помощью модели"""
     description = await movie_service.regenerate_ai_descriptions_with_new_model(movie_id, model=model)
     return {"ai_description": description}
+

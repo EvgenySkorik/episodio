@@ -4,7 +4,7 @@ from app.infrastructure.hawk_client import HawkClient
 from app.repositories.bases.base_movie import BaseMovieRepository
 from app.repositories.bases.base_user import BaseUserRepository
 from app.schemas.movie_schemas import MovieResponse, MovieWithUserRatingResponse
-from app.schemas.user_schemas import UserCreate, UserResponse, UserUpdate
+from app.schemas.user_schemas import UserCreate, UserResponse, UserUpdate, UserAdminResponse
 
 logger = get_logger(__name__)
 
@@ -248,7 +248,8 @@ class UserService:
         )
         return {"is_tracking": is_tracking}
 
-    async def get_all_users(self) -> list[UserResponse]:
+    async def get_all_users(self) -> list[UserAdminResponse]:
         """Получить всех пользователей"""
         users_orm = await self._user_repo.get_all()
-        return [UserResponse.model_validate(u, from_attributes=True) for u in users_orm]
+        logger.debug(f"Получен список моделей пользователей {len(users_orm)}")
+        return [UserAdminResponse.model_validate(u, from_attributes=True) for u in users_orm]
