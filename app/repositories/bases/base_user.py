@@ -58,3 +58,7 @@ class BaseUserRepository(ABC):
     @abstractmethod
     async def get_user_movie(self, user_id: int, movie_id: int) -> UserMovie | None:
         pass
+
+    @abstractmethod
+    async def get_all(self) -> list[User]:
+        pass

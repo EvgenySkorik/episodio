@@ -247,3 +247,8 @@ class UserService:
             f"Трекинг {'включён' if is_tracking else 'выключен'} для {movie_orm.name}"
         )
         return {"is_tracking": is_tracking}
+
+    async def get_all_users(self) -> list[UserResponse]:
+        """Получить всех пользователей"""
+        users_orm = await self._user_repo.get_all()
+        return [UserResponse.model_validate(u, from_attributes=True) for u in users_orm]

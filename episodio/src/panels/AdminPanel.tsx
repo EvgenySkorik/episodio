@@ -1,15 +1,16 @@
 import {useState} from 'react';
-import {ArrowLeft, FileText, Wallet, Cpu, Trash2} from 'lucide-react';
+import {Input} from '@/components/ui/input';
+import {ArrowLeft, FileText, Wallet, Cpu, Trash2, Film} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {Card, CardContent} from '@/components/ui/card';
-import {getLogsLatest, getAiBalance, getAiModels, clearChatHistory} from '../utils/api';
+import {getLogsLatest, getAiBalance, getAiModels, clearChatHistory, regenerateMovieAi} from '../utils/api';
 
 interface AdminPanelProps {
     id: string;
     goHome: () => void;
 }
 
-type Tab = 'logs' | 'balance' | 'models';
+type Tab = 'logs' | 'balance' | 'models' | 'movies';
 
 const getVariant = (tab: Tab, activeTab: Tab | null): 'default' | 'outline' =>
     activeTab === tab ? 'default' : 'outline';
@@ -24,6 +25,9 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
     const [balance, setBalance] = useState<[string, number][]>([]);
     const [models, setModels] = useState<string[]>([]);
     const [chatCleared, setChatCleared] = useState<number | null>(null);
+    const [movieId, setMovieId] = useState<string>('');
+    const [selectedModel, setSelectedModel] = useState<string>('');
+    const [aiDescription, setAiDescription] = useState<string>('');
 
     const run = async (tab: Tab) => {
         setActiveTab(tab);
@@ -39,7 +43,12 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
             } else if (tab === 'models') {
                 const data = await getAiModels();
                 setModels(data);
+            } else if (tab === 'movies') {
+                const data = await getAiModels();
+                setModels(data);
+                if (data.length > 0 && !selectedModel) setSelectedModel(data[0]);
             }
+
         } catch (e) {
             console.error('Admin request error:', e);
             setError(e instanceof Error ? e.message : 'Ошибка запроса');
@@ -58,6 +67,21 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
         } catch (e) {
             console.error('Clear chat error:', e);
             setError(e instanceof Error ? e.message : 'Ошибка очистки чата');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleRegenerateAi = async () => {
+        if (!movieId) return;
+        setLoading(true);
+        setError(null);
+        setAiDescription('');
+        try {
+            const desc = await regenerateMovieAi(Number(movieId), selectedModel || undefined);
+            setAiDescription(desc);
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'Ошибка генерации');
         } finally {
             setLoading(false);
         }
@@ -119,6 +143,37 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
                 </ul>
             );
         }
+
+        if (activeTab === 'movies') {
+            return (
+                <div className="space-y-3">
+                    <Input
+                        placeholder="ID фильма (например, 165)"
+                        value={movieId}
+                        onChange={(e) => setMovieId(e.target.value)}
+                        type="number"
+                    />
+                    <select
+                        value={selectedModel}
+                        onChange={(e) => setSelectedModel(e.target.value)}
+                        className="w-full bg-gray-800 text-white rounded px-3 py-2 text-sm"
+                    >
+                        {models.map((m) => (
+                            <option key={m} value={m}>{m}</option>
+                        ))}
+                    </select>
+                    <Button onClick={handleRegenerateAi} disabled={loading || !movieId}>
+                        Перегенерить AI-описание
+                    </Button>
+                    {aiDescription && (
+                        <div className="bg-gray-800 p-3 rounded text-sm whitespace-pre-wrap text-gray-200">
+                            {aiDescription}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
         return null;
     };
 
@@ -157,6 +212,14 @@ const AdminPanel: React.FC<AdminPanelProps> = ({id, goHome}) => {
                     disabled={loading}
                 >
                     <Cpu className="w-4 h-4 mr-1"/> Модели AI
+                </Button>
+                <Button
+                    variant={getVariant('movies', activeTab)}
+                    size="sm"
+                    onClick={() => run('movies')}
+                    disabled={loading}
+                >
+                    <Film className="w-4 h-4 mr-1"/> Фильмы
                 </Button>
             </div>
 

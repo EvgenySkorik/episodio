@@ -312,3 +312,27 @@ class MovieService:
             await asyncio.sleep(0.5)
         logger.info(f"Сгенерировано AI-описаний: {count}/{len(movies)}")
         return count
+
+    async def regenerate_ai_descriptions_with_new_model(self, movie_id: int, model: str | None = None) -> str:
+        """Перегенерировать AI-описание для одного фильма."""
+        movie = await self._repo.get_by_id(movie_id)
+        if not movie:
+            raise MovieNotFoundError(f"Фильм {movie_id} не найден")
+
+        text = movie.description or movie.short_description or ""
+        if not text:
+            raise ValueError(f"У фильма {movie_id} нет описания для генерации")
+
+        try:
+            ai_description = await self._ai_service.enhance_movie_description(text, model=model)
+        except GigaChatError as e:
+            logger.warning(f"AI-описание для movie_id={movie_id} не сгенерировано: {e}")
+            raise
+
+        if not ai_description or not ai_description.strip():
+            logger.warning(f"Пустое AI-описание для movie_id={movie_id}")
+            raise ValueError("GigaChat вернул пустое описание")
+
+        await self._repo.update_ai_description(movie_id, ai_description)
+        logger.info(f"AI-описание для movie_id={movie_id} обновлено (model={model or 'default'})")
+        return ai_description

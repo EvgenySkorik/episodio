@@ -175,3 +175,8 @@ class UserRepository(BaseUserRepository):
         result = await self._session.execute(stmt)
         logger.debug("Получить связь с UserMovie у пользователя")
         return result.scalars().first()
+
+    async def get_all(self) -> list[User]:
+        """Получить всех User"""
+        result = await self._session.execute(select(User))
+        return list(result.scalars().all())

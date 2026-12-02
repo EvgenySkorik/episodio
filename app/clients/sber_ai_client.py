@@ -9,6 +9,7 @@ logger = get_logger(__name__)
 
 class GigaAiClient:
     def __init__(self, settings: AppSettings):
+        self._settings = settings
         self._client = GigaChat(
             base_url=settings.giga_ai.base_url,
             credentials=settings.giga_ai.credentials,
@@ -18,7 +19,7 @@ class GigaAiClient:
             retry_backoff_factor=0.5,
         )
 
-    async def generate(self, system_prompt: str, user_prompt: str) -> str:
+    async def generate(self, system_prompt: str, user_prompt: str, model: str | None = None) -> str:
         """Универсальный метод: принимает промты, возвращает ответ."""
 
         chat = Chat(
@@ -26,6 +27,7 @@ class GigaAiClient:
                 Messages(role=MessagesRole.SYSTEM, content=system_prompt),
                 Messages(role=MessagesRole.USER, content=user_prompt),
             ],
+            model=model or self._settings.giga_ai.model,
         )
 
         try:

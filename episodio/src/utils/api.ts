@@ -224,3 +224,13 @@ export const getAiModels = async (): Promise<string[]> => {
     });
     return handleAdminResponse(res);
 };
+
+export const regenerateMovieAi = async (movieId: number, model?: string): Promise<string> => {
+    const params = model ? `?model=${encodeURIComponent(model)}` : '';
+    const res = await fetch(`/admin/movies/${movieId}/ai-description${params}`, {
+        method: 'POST',
+        headers: getHeaders(),
+    });
+    const data = await handleAdminResponse(res);
+    return data?.ai_description ?? '';
+};
