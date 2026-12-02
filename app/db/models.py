@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, ForeignKey, func
+from sqlalchemy import JSON, ForeignKey, func, BigInteger
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -48,7 +48,7 @@ class Movie(Base):
 class User(Base):
     __tablename__ = "user"
     id: Mapped[int] = mapped_column(primary_key=True)
-    id_vk: Mapped[int] = mapped_column(index=True, unique=True)
+    id_vk: Mapped[int] = mapped_column(BigInteger, index=True, unique=True)
     first_name: Mapped[str] = mapped_column()
     last_name: Mapped[str] = mapped_column(nullable=True)
     telephone: Mapped[str | None] = mapped_column(nullable=True)

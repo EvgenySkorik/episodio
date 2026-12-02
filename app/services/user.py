@@ -13,10 +13,10 @@ class UserService:
     """Сервис для работы с Пользователем"""
 
     def __init__(
-        self,
-        user_repo: BaseUserRepository,
-        movie_repo: BaseMovieRepository,
-        hawk: HawkClient,
+            self,
+            user_repo: BaseUserRepository,
+            movie_repo: BaseMovieRepository,
+            hawk: HawkClient,
     ):
         self._user_repo = user_repo
         self._movie_repo = movie_repo
@@ -59,7 +59,13 @@ class UserService:
             movie_collections=[],
         )
 
-    async def get_or_create_user(self, vk_id: int) -> UserResponse:
+    async def get_or_create_user(
+            self,
+            vk_id: int,
+            first_name: str | None = None,
+            last_name: str | None = None,
+            avatar: str | None = None,
+    ) -> UserResponse:
         """Получить или создать пользователя по VK ID."""
         user_orm = await self._user_repo.get_by_vk_id(vk_id)
         if user_orm:
@@ -67,7 +73,9 @@ class UserService:
 
         user_data = {
             "id_vk": vk_id,
-            "first_name": f"User_{vk_id}",
+            "first_name": first_name or f"User_{vk_id}",
+            "last_name": last_name,
+            "avatar": avatar,
         }
         user_orm = await self._user_repo.create(user_data)
         logger.info(f"Создан новый пользователь с VK ID {vk_id}")
@@ -120,7 +128,7 @@ class UserService:
         ]
 
     async def get_user_movies_with_rating(
-        self, vk_id: int
+            self, vk_id: int
     ) -> list[MovieWithUserRatingResponse]:
         """Получить список фильмов пользователя с рейтингом и статусом is_watched по VK ID."""
 
@@ -210,7 +218,7 @@ class UserService:
         return {"user_rating": rating}
 
     async def toggle_movie_tracking(
-        self, vk_id: int, movie_id: int, is_tracking: bool
+            self, vk_id: int, movie_id: int, is_tracking: bool
     ) -> dict:
         """Включить/выключить отслеживание пользователем сериала"""
         user_orm = await self._user_repo.get_by_vk_id(vk_id)

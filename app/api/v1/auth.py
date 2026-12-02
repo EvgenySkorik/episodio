@@ -31,6 +31,9 @@ async def auth_vk(
         body = {}
 
     raw_params: str | None = body.get("launch_params")
+    first_name: str | None = body.get("first_name")
+    last_name: str | None = body.get("last_name")
+    avatar: str | None = body.get("avatar")
 
     if not raw_params:
         # ХАРДКОР ДЛЯ ЛОКИ — удалить перед продом
@@ -56,7 +59,12 @@ async def auth_vk(
         logger.warning(f"VK sign verification failed: {e}")
         raise HTTPException(status_code=403, detail="Invalid VK signature")
 
-    await user_service.get_or_create_user(vk_id)
+    await user_service.get_or_create_user(
+        vk_id,
+        first_name=first_name,
+        last_name=last_name,
+        avatar=avatar,
+    )
 
     token = create_jwt(vk_id)
     logger.info(f"Успешная авторизация VK user_id={vk_id}")

@@ -69,7 +69,12 @@ export const App = () => {
                     const response = await fetch('/auth/vk', {
                         method: 'POST',
                         headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({launch_params: getCleanParams()}),
+                        body: JSON.stringify({
+                            launch_params: getCleanParams(),
+                            first_name: user.first_name,
+                            last_name: user.last_name,
+                            avatar: user.photo_200,
+                        }),
                     });
 
                     if (!response.ok) {
