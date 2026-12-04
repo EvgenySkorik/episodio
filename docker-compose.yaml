@@ -54,6 +54,7 @@ services:
       - .env
     environment:
       - POSTGRES__SERVER=db
+      - TZ=Europe/Moscow
     volumes:
       - ./static/uploads:/app/static/uploads
 
@@ -70,6 +71,7 @@ services:
       - .env
     environment:
       - POSTGRES__SERVER=db
+      - TZ=Europe/Moscow
 
   beat:
     build: .
@@ -84,6 +86,7 @@ services:
       - .env
     environment:
       - POSTGRES__SERVER=db
+      - TZ=Europe/Moscow
 
  # Мониторинг (отключено для слабого VPS)
 #  prometheus:

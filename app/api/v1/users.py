@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, status, HTTPException
 
 from app.api.dependencies import CurrentUserVkIdDep, ServiceUserDep
 from app.schemas.movie_schemas import (
@@ -103,9 +103,13 @@ async def toggle_tracking(
 async def get_user(
     user_id: int,
     service: ServiceUserDep,
+    vk_id: CurrentUserVkIdDep,
 ):
     """Получить пользователя по ID"""
-    return await service.get_user_by_id(user_id)
+    target = await service.get_user_by_id(user_id)
+    if target.id_vk != vk_id:
+        raise HTTPException(403, "Not authorized")
+    return target
 
 
 @users_rout.put(
@@ -115,8 +119,12 @@ async def update_user(
     user_id: int,
     user_data: UserUpdate,
     service: ServiceUserDep,
+    vk_id: CurrentUserVkIdDep,
 ):
     """Обновить пользователя по ID"""
+    target = await service.get_user_by_id(user_id)
+    if target.id_vk != vk_id:
+        raise HTTPException(403, "Not authorized")
     return await service.update_user(user_id, user_data)
 
 
@@ -126,6 +134,10 @@ async def update_user(
 async def delete_user(
     user_id: int,
     service: ServiceUserDep,
+    vk_id: CurrentUserVkIdDep,
 ):
     """Удалить пользователя по ID"""
+    target = await service.get_user_by_id(user_id)
+    if target.id_vk != vk_id:
+        raise HTTPException(403, "Not authorized")
     await service.delete_user(user_id)
