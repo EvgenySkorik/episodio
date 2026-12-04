@@ -27,5 +27,5 @@ jobs:
       - name: Run tests
         env:
           HAWK_API_KEY: ${{ secrets.HAWK_API_KEY }}
-          HAWK_SECRET_KEY: ${{ secrets.HAWK_SECRET_KEY }}
+          HAWK_SECRET_TOKEN: ${{ secrets.hawk_secret_token }}
         run: uv run pytest tests/ -v
