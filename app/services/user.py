@@ -4,7 +4,12 @@ from app.infrastructure.hawk_client import HawkClient
 from app.repositories.bases.base_movie import BaseMovieRepository
 from app.repositories.bases.base_user import BaseUserRepository
 from app.schemas.movie_schemas import MovieResponse, MovieWithUserRatingResponse
-from app.schemas.user_schemas import UserCreate, UserResponse, UserUpdate, UserAdminResponse
+from app.schemas.user_schemas import (
+    UserAdminResponse,
+    UserCreate,
+    UserResponse,
+    UserUpdate,
+)
 
 logger = get_logger(__name__)
 

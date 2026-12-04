@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status, HTTPException
+from fastapi import APIRouter, HTTPException, status
 
 from app.api.dependencies import CurrentUserVkIdDep, ServiceUserDep
 from app.schemas.movie_schemas import (

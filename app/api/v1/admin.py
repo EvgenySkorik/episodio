@@ -3,7 +3,12 @@ import asyncio
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from app.api.dependencies import AdminVkIdDep, ServiceAiDep, ServiceUserDep, ServiceMovieDep
+from app.api.dependencies import (
+    AdminVkIdDep,
+    ServiceAiDep,
+    ServiceMovieDep,
+    ServiceUserDep,
+)
 from app.core.config import settings
 from app.core.logging import get_logger
 from app.infrastructure.redis_client import RedisChatClient
@@ -12,7 +17,7 @@ from app.infrastructure.security import (
     read_log_lines,
     verify_admin_password,
 )
-from app.schemas.user_schemas import UserLoginPass, UserResponse, UserAdminResponse
+from app.schemas.user_schemas import UserAdminResponse, UserLoginPass
 from app.services.chat import run_ai_bot
 
 logger = get_logger(__name__)
