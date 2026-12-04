@@ -25,4 +25,7 @@ jobs:
       - name: Lint with ruff
         run: uv run ruff check app/
       - name: Run tests
+        env:
+          HAWK_API_KEY: ${{ secrets.HAWK_API_KEY }}
+          HAWK_SECRET_KEY: ${{ secrets.HAWK_SECRET_KEY }}
         run: uv run pytest tests/ -v
